@@ -12,11 +12,11 @@
 <meta property="og:site_name" content="한집인테리어">
 <meta property="og:title" content="한집인테리어 | 동탄·수원·오산·병점 실내건축공사업 면허업체">
 <meta property="og:description" content="오래 머물수록 마음이 놓이는 집. 실제 시공 포트폴리오, 평형별 스타일 제안, 부동산·인테리어 핵심 정보를 한곳에 담았습니다.">
-<meta property="og:image" content="img/og-cover.jpg">
+<meta property="og:image" content="https://hanziplog.github.io/img/og-cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="한집인테리어 | 실내건축공사업 면허 보유">
 <meta name="twitter:description" content="동탄·수원·오산·병점 아파트·상가 리모델링 포트폴리오 및 상담 안내">
-<meta name="twitter:image" content="img/og-cover.jpg">
+<meta name="twitter:image" content="https://hanziplog.github.io/img/og-cover.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;600;700&display=swap" rel="stylesheet">
@@ -28,7 +28,8 @@
   "name": "한집인테리어",
   "description": "실내건축공사업 면허 보유 화성시 관내 인테리어 업체. 동탄·수원·오산·병점 아파트 및 상가 리모델링.",
   "telephone": "+82-10-2649-2740",
-  "image": "img/og-cover.jpg",
+  "url": "https://hanziplog.github.io/",
+  "image": "https://hanziplog.github.io/img/og-cover.jpg",
   "address": {
     "@type": "PostalAddress",
     "streetAddress": "여울로2길 4 102호",
@@ -185,13 +186,13 @@ button, a { font-family: inherit; color: inherit; }
   position: relative;
   width: 100%;
   min-height: 410px;
-  max-height: 540px;
+  max-height: 580px;
   aspect-ratio: 4 / 3;
   overflow: hidden;
   background: #23201C;
 }
 @media (min-width: 720px) {
-  .hero { aspect-ratio: 16 / 9; min-height: 460px; }
+  .hero { aspect-ratio: 16 / 9; min-height: 500px; }
 }
 .hero img {
   position: absolute;
@@ -199,56 +200,55 @@ button, a { font-family: inherit; color: inherit; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 52%;
+  object-position: center 45%;
 }
 .hero::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(20,18,15,0.18) 0%, rgba(20,18,15,0.08) 38%, rgba(20,18,15,0.72) 100%);
+  background: linear-gradient(180deg, rgba(18,16,14,0.06) 0%, rgba(18,16,14,0.0) 48%, rgba(18,16,14,0.62) 100%);
 }
 .hero-body {
   position: absolute;
   inset: auto 0 0 0;
   z-index: 2;
-  padding: 28px 20px 26px;
+  padding: 36px 24px 30px;
   color: #FAF8F4;
 }
 .hero-in {
   max-width: 980px;
   margin: 0 auto;
-}
-.hero-license {
-  display: inline-flex;
-  align-items: center;
+  display: flex;
+  flex-direction: column;
   gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: rgba(255, 250, 240, 0.16);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: #FAF8F4;
-  margin-bottom: 12px;
 }
 .hero h1 {
-  margin: 0 0 8px;
-  font-size: clamp(26px, 5vw, 38px);
-  font-weight: 600;
-  line-height: 1.24;
-  color: #FFFFFF;
-}
-.hero p {
   margin: 0;
-  font-size: 14px;
-  color: rgba(250, 248, 244, 0.86);
-  max-width: 520px;
+  font-family: Hahmlet, Georgia, serif;
+  font-size: clamp(30px, 6.2vw, 50px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: 0.04em;
+  color: #FFFFFF;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.22);
 }
-.hero-note {
-  margin-top: 10px !important;
-  font-size: 11px !important;
-  color: rgba(250, 248, 244, 0.68) !important;
+.hero-sub {
+  margin: 0;
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-size: clamp(12px, 2vw, 14px);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  color: rgba(250, 248, 244, 0.88);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.26);
+}
+.hero-caption {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 8px 20px 0;
+  text-align: right;
+  font-size: 11px;
+  color: var(--faint);
+  letter-spacing: 0.01em;
 }
 
 /* Primary Section Tabs */
@@ -916,19 +916,15 @@ button, a { font-family: inherit; color: inherit; }
 </header>
 
 <section class="hero" aria-label="한집인테리어 대표 이미지">
-  <img src="img/living_after.jpg" alt="한집인테리어 실제 시공 거실 가상 홈스타일링">
+  <img src="img/hero-kitchen.jpg" alt="한집인테리어 시크모던 스톤 아일랜드 주방 무드 연출">
   <div class="hero-body">
     <div class="hero-in">
-      <div class="hero-license">
-        <svg class="glyph" style="width:14px;height:14px" aria-hidden="true"><use href="#glyph-check-circle"></use></svg>
-        실내건축공사업 면허 보유 · 화성시 관내 업체
-      </div>
-      <h1>오래 머물수록<br>마음이 놓이는 집</h1>
-      <p>실제 시공 포트폴리오와 평형별 스타일 제안, 집 고치기 전에 꼭 알아야 할 부동산·면허 정보를 한곳에 담았습니다.</p>
-      <p class="hero-note">※ 메인 이미지는 실제 시공 사진 위에 가구·조명을 가상으로 연출한 예시입니다.</p>
+      <h1>한집인테리어</h1>
+      <p class="hero-sub">실내건축공사업 면허보유업체</p>
     </div>
   </div>
 </section>
+<p class="hero-caption">대표 이미지 · AI 가상 시안</p>
 
 <div class="nav-wrap">
   <div class="seg-tabs" role="tablist" aria-label="메뉴">
