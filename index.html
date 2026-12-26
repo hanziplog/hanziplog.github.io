@@ -721,6 +721,28 @@ button, a { font-family: inherit; color: inherit; }
   color: var(--quiet);
   line-height: 1.6;
 }
+.site-foot {
+  margin-top: 26px;
+  padding: 14px 4px 4px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--faint);
+}
+.foot-admin {
+  color: var(--quiet);
+  text-decoration: none;
+  font-weight: 600;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+.foot-admin:hover {
+  color: var(--text);
+  background: var(--fill);
+}
 
 /* Modal / Reader Sheet */
 .overlay {
@@ -1115,6 +1137,12 @@ button, a { font-family: inherit; color: inherit; }
       한집인테리어 공식 포트폴리오·정보 쇼룸입니다. 포트폴리오와 정보글은 꾸준히 업데이트되며, 상담 신청·실측 예약은 위 카카오톡 채널·전화 버튼으로 바로 연결됩니다.
     </div>
   </section>
+
+  <footer class="site-foot">
+    <span>© 한집인테리어</span>
+    <span aria-hidden="true">·</span>
+    <a href="admin/" class="foot-admin">관리자 글쓰기</a>
+  </footer>
 </main>
 
 <div class="fab-bar">
@@ -1324,20 +1352,34 @@ document.querySelectorAll(".room-btn").forEach(btn => {
   });
 });
 
+function escHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+  }[ch]));
+}
+
+function safeUrl(u) {
+  const s = String(u ?? "").trim();
+  if (!s) return "";
+  if (s.startsWith("img/") || s.startsWith("https://") || s.startsWith("http://")) return s;
+  return "";
+}
+
 /* Render portfolio cards */
 function makePortfolioCard(item) {
   const el = document.createElement("button");
   el.className = "p-card";
   el.type = "button";
+  const cover = safeUrl(item.cover) || "img/living_after.jpg";
   el.innerHTML = `
     <div class="p-thumb ${item.land ? "land" : ""}">
-      <img src="${item.cover}" alt="${item.title}" loading="lazy">
-      <span class="p-badge ${item.type === "real" ? "real" : ""}">${item.badge}</span>
+      <img src="${escHtml(cover)}" alt="${escHtml(item.title)}" loading="lazy">
+      <span class="p-badge ${item.type === "real" ? "real" : ""}">${escHtml(item.badge)}</span>
     </div>
     <div class="p-body">
-      <div class="p-meta">${item.meta}</div>
-      <h3 class="p-title">${item.title}</h3>
-      <p class="p-desc">${item.desc}</p>
+      <div class="p-meta">${escHtml(item.meta)}</div>
+      <h3 class="p-title">${escHtml(item.title)}</h3>
+      <p class="p-desc">${escHtml(item.desc)}</p>
     </div>
   `;
   el.addEventListener("click", () => openPortfolio(item));
@@ -1345,15 +1387,33 @@ function makePortfolioCard(item) {
 }
 
 const homeProposals = document.getElementById("homeProposals");
-PORTFOLIO.filter(p => p.type === "virtual").forEach(p => homeProposals.appendChild(makePortfolioCard(p)));
-
 const portfolioGrid = document.getElementById("portfolioGrid");
+const homeGuides = document.getElementById("homeGuides");
+const allGuides = document.getElementById("allGuides");
+
+let currentFilter = "all";
+let allPortfolioItems = [...PORTFOLIO];
+let allGuideItems = [...GUIDES];
+
+function renderAll() {
+  homeProposals.innerHTML = "";
+  const virtuals = allPortfolioItems.filter(p => p.type === "virtual");
+  virtuals.slice(0, 6).forEach(p => homeProposals.appendChild(makePortfolioCard(p)));
+
+  renderPortfolio(currentFilter);
+
+  homeGuides.innerHTML = "";
+  allGuides.innerHTML = "";
+  allGuideItems.slice(0, 5).forEach(g => homeGuides.appendChild(makeGuideCard(g)));
+  allGuideItems.forEach(g => allGuides.appendChild(makeGuideCard(g)));
+}
+
 function renderPortfolio(filter) {
+  currentFilter = filter;
   portfolioGrid.innerHTML = "";
-  const list = filter === "all" ? PORTFOLIO : PORTFOLIO.filter(p => p.type === filter);
+  const list = filter === "all" ? allPortfolioItems : allPortfolioItems.filter(p => p.type === filter);
   list.forEach(p => portfolioGrid.appendChild(makePortfolioCard(p)));
 }
-renderPortfolio("all");
 
 document.querySelectorAll(".chip").forEach(chip => {
   chip.addEventListener("click", () => {
@@ -1369,9 +1429,9 @@ function makeGuideCard(g) {
   el.type = "button";
   el.innerHTML = `
     <div>
-      <span class="g-cat">${g.cat}</span>
-      <h3 class="g-title">${g.title}</h3>
-      <p class="g-sum">${g.sum}</p>
+      <span class="g-cat">${escHtml(g.cat)}</span>
+      <h3 class="g-title">${escHtml(g.title)}</h3>
+      <p class="g-sum">${escHtml(g.sum)}</p>
     </div>
     <span class="g-arrow" aria-hidden="true">
       <svg class="glyph" style="width:16px;height:16px"><use href="#glyph-chevron-right"></use></svg>
@@ -1380,12 +1440,22 @@ function makeGuideCard(g) {
   el.addEventListener("click", () => openGuide(g));
   return el;
 }
-const homeGuides = document.getElementById("homeGuides");
-const allGuides = document.getElementById("allGuides");
-GUIDES.forEach(g => {
-  homeGuides.appendChild(makeGuideCard(g));
-  allGuides.appendChild(makeGuideCard(g));
-});
+
+renderAll();
+
+/* Load user-published posts from posts.json */
+fetch("posts.json?t=" + Date.now(), { cache: "no-store" })
+  .then(r => (r.ok ? r.json() : null))
+  .then(data => {
+    if (!data || typeof data !== "object") return;
+    const dynP = Array.isArray(data.portfolio) ? data.portfolio : [];
+    const dynG = Array.isArray(data.guides) ? data.guides : [];
+    if (!dynP.length && !dynG.length) return;
+    allPortfolioItems = [...dynP, ...PORTFOLIO];
+    allGuideItems = [...dynG, ...GUIDES];
+    renderAll();
+  })
+  .catch(() => {});
 
 /* Modal Sheet */
 const overlay = document.getElementById("overlay");
@@ -1407,18 +1477,29 @@ overlay.addEventListener("click", e => { if (e.target === overlay) closeSheet();
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
 
 function openPortfolio(item) {
-  const gallery = item.images.map(im => `
+  const imgs = Array.isArray(item.images) ? item.images : [];
+  const gallery = imgs.map(im => {
+    const src = safeUrl(im.src);
+    if (!src) return "";
+    return `
     <figure>
-      <img src="${im.src}" alt="${im.cap}">
-      <figcaption>${im.cap}</figcaption>
+      <img src="${escHtml(src)}" alt="${escHtml(im.cap || item.title)}">
+      ${im.cap ? `<figcaption>${escHtml(im.cap)}</figcaption>` : ""}
     </figure>
-  `).join("");
-  openSheet(item.meta, `
-    <h2 class="article-h">${item.title}</h2>
-    <div class="article-meta">${item.badge} · ${item.meta}</div>
-    <div class="article-body"><p>${item.summary}</p></div>
-    <div class="sheet-gallery">${gallery}</div>
-    <div class="article-box">${item.note}</div>
+  `;
+  }).join("");
+  const summaryHtml = String(item.summary || "")
+    .split(/\n{2,}/)
+    .map(p => p.trim())
+    .filter(Boolean)
+    .map(p => `<p>${escHtml(p).replace(/\n/g, "<br>")}</p>`)
+    .join("");
+  openSheet(item.meta || "포트폴리오", `
+    <h2 class="article-h">${escHtml(item.title)}</h2>
+    <div class="article-meta">${escHtml(item.badge)} · ${escHtml(item.meta)}</div>
+    ${summaryHtml ? `<div class="article-body">${summaryHtml}</div>` : ""}
+    ${gallery ? `<div class="sheet-gallery">${gallery}</div>` : ""}
+    ${item.note ? `<div class="article-box">${escHtml(item.note)}</div>` : ""}
     <div class="links-grid" style="margin-top:12px">
       <a class="link-btn primary" href="https://pf.kakao.com/_UGxgJb" target="_blank" rel="noopener">
         <div>카카오톡 채널 상담<span class="link-sub">pf.kakao.com/_UGxgJb</span></div>
@@ -1433,14 +1514,27 @@ function openPortfolio(item) {
 }
 
 function openGuide(g) {
-  const paras = g.body.map(p => `<p>${p}</p>`).join("");
-  openSheet(g.cat, `
-    <h2 class="article-h">${g.title}</h2>
-    <div class="article-meta">${g.date}</div>
+  const paras = (Array.isArray(g.body) ? g.body : [])
+    .map(p => `<p>${escHtml(p).replace(/\n/g, "<br>")}</p>`)
+    .join("");
+  const coverUrl = safeUrl(g.cover);
+  const coverHtml = coverUrl
+    ? `<div class="sheet-gallery"><figure><img src="${escHtml(coverUrl)}" alt="${escHtml(g.title)}"></figure></div>`
+    : "";
+  const boxHtml = g.box
+    ? `<div class="article-box">${g.isUserPost ? escHtml(g.box).replace(/\n/g, "<br>") : g.box}</div>`
+    : "";
+  const linkUrl = safeUrl(g.link) || "https://m.blog.naver.com/hanziplog";
+  const linkLabel = g.link ? "연결된 글 자세히 보기" : "한집로그 블로그에서 전체 보기";
+  const linkSub = linkUrl.replace(/^https?:\/\//, "").slice(0, 48);
+  openSheet(g.cat || "정보글", `
+    <h2 class="article-h">${escHtml(g.title)}</h2>
+    <div class="article-meta">${escHtml(g.date)}</div>
+    ${coverHtml}
     <div class="article-body">${paras}</div>
-    <div class="article-box">${g.box}</div>
-    <a class="link-btn" href="https://m.blog.naver.com/hanziplog" target="_blank" rel="noopener" style="margin-top:12px;background:var(--fill)">
-      <div>한집로그 블로그에서 전체 보기<span class="link-sub">m.blog.naver.com/hanziplog</span></div>
+    ${boxHtml}
+    <a class="link-btn" href="${escHtml(linkUrl)}" target="_blank" rel="noopener" style="margin-top:12px;background:var(--fill)">
+      <div>${escHtml(linkLabel)}<span class="link-sub">${escHtml(linkSub)}</span></div>
       <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
     </a>
   `);
